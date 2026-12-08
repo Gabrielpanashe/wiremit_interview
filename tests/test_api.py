@@ -75,6 +75,30 @@ def test_get_unknown_transfer_is_404(client):
     assert response.json()["detail"] == "Transfer 999999 not found"
 
 
+# ids above the BIGINT maximum must be 400, not a database error (500)
+HUGE_ID = 99999999999999999999
+
+
+def test_huge_ids_in_body_are_400(client):
+    for body in [
+        {"customerId": HUGE_ID, "recipientId": 1, "amount": "100.00"},
+        {"customerId": 1, "recipientId": HUGE_ID, "amount": "100.00"},
+    ]:
+        response = client.post("/transfers", json=body)
+        assert response.status_code == 400
+        assert "less than or equal to" in response.json()["detail"]
+
+
+def test_huge_ids_in_path_are_400(client):
+    for response in [
+        client.get(f"/transfers/{HUGE_ID}"),
+        client.patch(f"/transfers/{HUGE_ID}/cancel"),
+        client.get(f"/customers/{HUGE_ID}/transfers"),
+    ]:
+        assert response.status_code == 400
+        assert "less than or equal to" in response.json()["detail"]
+
+
 # 8. cancel twice
 def test_cancel_pending_transfer_then_cancel_again(client):
     transfer_id = create_transfer(client).json()["id"]

@@ -6,6 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 
+# Largest value a PostgreSQL BIGINT can hold. A bigger id would make the database
+# raise an error (a 500), so it is rejected as invalid input (a 400) instead.
+MAX_ID = 9223372036854775807
+
+
 class TransferStatus(StrEnum):
     PENDING = "PENDING"
     PAID = "PAID"
@@ -20,8 +25,8 @@ class TransferCreate(BaseModel):
         alias_generator=to_camel, populate_by_name=True, extra="forbid"
     )
 
-    customer_id: int = Field(gt=0)
-    recipient_id: int = Field(gt=0)
+    customer_id: int = Field(gt=0, le=MAX_ID)
+    recipient_id: int = Field(gt=0, le=MAX_ID)
     amount: Decimal = Field(
         ge=Decimal("10.00"), le=Decimal("1000.00"), decimal_places=2
     )
