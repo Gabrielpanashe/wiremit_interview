@@ -1,8 +1,13 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.routers import customers, health, transfers
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = FastAPI(title="Wiremit Transfers API")
 
@@ -22,3 +27,7 @@ def validation_error_handler(request: Request, exc: RequestValidationError):
 app.include_router(health.router)
 app.include_router(transfers.router)
 app.include_router(customers.router)
+
+# Mounted LAST: a mount at "/" matches every path, so if it came first it would
+# hide the API routes. Same origin as the API, so no CORS setup is needed.
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

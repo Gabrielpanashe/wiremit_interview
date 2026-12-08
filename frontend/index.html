@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiremit Transfers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Wiremit Transfers</h1>
+  </header>
+
+  <main>
+    <p class="hint">
+      Sample IDs: customers 1 to 4. Recipients 1 and 2 belong to customer 1,
+      recipient 3 to customer 2, recipient 4 to customer 3.
+    </p>
+
+    <section class="card">
+      <h2>Send money</h2>
+      <form id="send-form">
+        <label>Customer ID
+          <input id="send-customer" type="text" inputmode="numeric" value="1">
+        </label>
+        <label>Recipient ID
+          <input id="send-recipient" type="text" inputmode="numeric" value="1">
+        </label>
+        <!-- type="text" on purpose: the browser does not block bad values,
+             so the API's 400 message can be shown. -->
+        <label>Amount (USD)
+          <input id="send-amount" type="text" inputmode="decimal" value="100.00">
+        </label>
+        <button type="submit">Send</button>
+      </form>
+      <div id="send-result" class="result"></div>
+    </section>
+
+    <section class="card">
+      <h2>Transfer history</h2>
+      <form id="history-form">
+        <label>Customer ID
+          <input id="history-customer" type="text" inputmode="numeric" value="1">
+        </label>
+        <label>Status
+          <select id="history-status">
+            <option value="">All</option>
+            <option value="PENDING">PENDING</option>
+            <option value="PAID">PAID</option>
+            <option value="FAILED">FAILED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </label>
+        <button type="submit">Load</button>
+      </form>
+      <div id="history-message" class="result"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Recipient</th><th>Amount</th><th>Fee</th>
+              <th>Total</th><th>Status</th><th>Created</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
