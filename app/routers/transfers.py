@@ -12,3 +12,12 @@ router = APIRouter()
 def create_transfer(data: TransferCreate, db: Session = Depends(get_db)):
     return services.create_transfer(db, data)
 
+
+@router.get("/transfers/{transfer_id}", response_model=TransferResponse)
+def get_transfer(transfer_id: int, db: Session = Depends(get_db)):
+    return services.get_transfer(db, transfer_id)
+
+
+@router.patch("/transfers/{transfer_id}/cancel", response_model=TransferResponse)
+def cancel_transfer(transfer_id: int, db: Session = Depends(get_db)):
+    return services.cancel_transfer(db, transfer_id)
